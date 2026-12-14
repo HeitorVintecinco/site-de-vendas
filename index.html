@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Feira Artesã – Vendas</title>
+<style>
+:root{--bg:#fbf6ee;--card:#fff;--tx:#2b2220;--mu:#7a6c64;--pri:#c8553d;--pri2:#a8412c;--acc:#2a7f78;--bd:#eadfce;--sel:#fde8e0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1816;--card:#2a2321;--tx:#f3e9e1;--mu:#b3a299;--pri:#e0735a;--pri2:#c8553d;--acc:#4fb3aa;--bd:#43372f;--sel:#47291f}}
+*{box-sizing:border-box}html,body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--tx)}
+nav{position:fixed;left:0;top:0;bottom:0;width:200px;background:var(--card);border-right:1px solid var(--bd);padding:16px 10px;display:flex;flex-direction:column;gap:6px;z-index:5}
+nav h1{font-size:18px;margin:4px 8px 14px;color:var(--pri)}
+nav button{all:unset;cursor:pointer;padding:14px;border-radius:12px;font-size:16px;font-weight:600;color:var(--mu)}
+nav button.on{background:var(--sel);color:var(--pri)}
+main{margin-left:200px;padding:20px;max-width:1300px}
+h2{margin:0 0 14px}
+.btn{border:0;border-radius:12px;padding:14px 18px;font-size:16px;font-weight:700;cursor:pointer;background:var(--pri);color:#fff}
+.btn:hover{background:var(--pri2)}.btn.sec{background:var(--bd);color:var(--tx)}.btn.ok{background:var(--acc)}.btn.sm{padding:8px 12px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chip{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:999px;padding:12px 18px;font-size:16px;font-weight:600;cursor:pointer}
+.chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.prod{cursor:pointer;text-align:center;padding:0;overflow:hidden;color:var(--tx);font:inherit}
+.prod:active{transform:scale(.97)}
+.ph{height:110px;background:var(--sel);display:flex;align-items:center;justify-content:center;font-size:40px}
+.ph img{width:100%;height:100%;object-fit:cover}
+.prod b{display:block;padding:8px 8px 0}.prod span{display:block;padding:2px 8px 10px;color:var(--pri);font-weight:700}
+.vend{display:grid;grid-template-columns:1fr 380px;gap:18px;align-items:start}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tab{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:10px 12px;font-size:14px;font-weight:600;cursor:pointer}
+.tab.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+input,select,textarea{width:100%;font:inherit;padding:12px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)}
+label{display:block;font-size:13px;color:var(--mu);margin:10px 0 4px}
+.it{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--bd)}
+.it .n{flex:1;min-width:0}.it small{color:var(--mu);display:block}
+.q{display:flex;align-items:center;gap:6px}.q button{width:36px;height:36px;border-radius:10px;border:0;background:var(--bd);color:var(--tx);font-size:20px;cursor:pointer}
+.tot{display:flex;justify-content:space-between;font-size:24px;font-weight:800;margin:14px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--bd);font-size:14px}
+.bar{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14px}.bar i{display:block;height:16px;border-radius:6px;background:var(--acc);min-width:2px}.bar span:first-child{width:130px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:14px 0}.kp b{display:block;font-size:24px;color:var(--pri)}
+dialog{border:1px solid var(--bd);border-radius:18px;background:var(--card);color:var(--tx);width:min(520px,94vw);padding:20px}
+dialog::backdrop{background:#0008}
+.mu{color:var(--mu)}.empty{padding:30px;text-align:center;color:var(--mu)}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 18px;border-radius:999px;display:none;z-index:20}
+details{border-bottom:1px solid var(--bd);padding:10px 0}summary{cursor:pointer;display:flex;justify-content:space-between;font-weight:600}
+.ck{display:flex;gap:10px;align-items:center;color:var(--tx);font-size:16px;margin:0;padding:10px 0;border-bottom:1px solid var(--bd)}.ck input{width:24px;height:24px;flex:none}.ck input:checked+span{text-decoration:line-through;color:var(--mu)}.pr{padding:2px 8px;border-radius:999px;font-size:12px;color:#fff}.p1{background:#c0392b}.p2{background:#b9770e}.p3{background:#6c7a89}
+@media(max-width:1000px){.vend{grid-template-columns:1fr}}
+@media(max-width:800px){nav{top:auto;width:auto;right:0;flex-direction:row;border-right:0;border-top:1px solid var(--bd);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));overflow-x:auto}nav h1{display:none}nav button{flex:1;text-align:center;padding:12px 8px;font-size:13px;white-space:nowrap}main{margin-left:0;padding:14px 12px 90px}}
+</style></head><body>
+<nav id="nav"></nav><main id="main"></main><dialog id="dlg"></dialog><div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s),R=v=>(+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const dayKey=(d=new Date())=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+let db;
+const open=()=>new Promise((ok,er)=>{const r=indexedDB.open('feira',2);r.onupgradeneeded=()=>{const d=r.result;['categories','products','carts','sales','models'].forEach(n=>{if(!d.objectStoreNames.contains(n))d.createObjectStore(n,{keyPath:'id',autoIncrement:true})});if(!d.objectStoreNames.contains('saleItems'))d.createObjectStore('saleItems',{keyPath:'id',autoIncrement:true}).createIndex('saleId','saleId')};r.onsuccess=()=>{db=r.result;ok()};r.onerror=()=>er(r.error)});
+const tx=(s,m,f)=>new Promise((ok,er)=>{const t=db.transaction(s,m),q=f(t);t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>er(t.error)});
+const all=s=>tx(s,'readonly',t=>t.objectStore(s).getAll());
+const put=(s,o)=>tx(s,'readwrite',t=>t.objectStore(s).put(o));
+const del=(s,id)=>tx(s,'readwrite',t=>t.objectStore(s).delete(id));
+let cats=[],prods=[],models=[],carts=[],cur=null,selCat=null,view='vender',cadTab='p',photo=null,confirmCb=null,fl={from:dayKey(new Date(Date.now()-6*864e5)),to:dayKey(),hday:dayKey()};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',2200)};
+const mode=p=>p.mode&&p.mode!=='cat'?p.mode:(cats.find(c=>c.id==p.cat)||{}).mode||'qty';
+const defQ=p=>+(p.defQty||(cats.find(c=>c.id==p.cat)||{}).defQty||1);
+const lineTot=(price,q,de,dv)=>Math.round((price*q-(de>0?Math.floor(q/de)*dv:0))*100)/100;
+const sub=i=>lineTot(i.price,i.qty,i.de,i.dv),snap=(i,p)=>{i.price=+p.price;i.de=+p.de||0;i.dv=+p.dv||0};
+
+const PR={1:'Alta',2:'Média',3:'Baixa'},prioB=n=>`<span class="pr p${n}">${n} · ${PR[n]}</span>`;
+async function load(){[cats,prods,models,carts]=await Promise.all([all('categories'),all('products'),all('models'),all('carts')]);if(!cats.find(c=>c.id==selCat))selCat=cats[0]?.id;if(!carts.find(c=>c.id==cur))cur=carts[0]?.id}
+async function seed(){if((await all('categories')).length)return;for(const [n,m] of [['Ímãs','qty'],['Chaveiros','qty'],['Pranchas','qty'],['Pendurados','qty'],['Torres','direct'],['Diversos','qty']])await put('categories',{name:n,mode:m,defQty:1})}
+const nav=()=>{$('#nav').innerHTML='<h1>🎨 Feira Artesã</h1>'+[['vender','🛒 Vender'],['producao','🧵 Produção'],['cadastro','📝 Cadastro'],['historico','🧾 Histórico'],['relatorios','📊 Relatórios']].map(([k,l])=>`<button class="${view==k?'on':''}" data-a="nav" data-id="${k}">${l}</button>`).join('')};
+const photoHtml=p=>`<div class="ph">${p.photo?`<img src="${p.photo}" alt="">`:'🎁'}</div>`;
+const cartTotal=c=>c.items.reduce((s,i)=>s+sub(i),0);
+
+function vender(){
+ const c=carts.find(x=>x.id==cur),list=prods.filter(p=>p.cat==selCat);
+ return `<h2>Vender</h2><div class="vend"><div>
+ <div class="chips">${cats.map(k=>`<button class="chip ${k.id==selCat?'on':''}" data-a="cat" data-id="${k.id}">${esc(k.name)}</button>`).join('')||'<span class="mu">Sem categorias.</span>'}</div>
+ ${list.length?`<div class="grid">${list.map(p=>`<button class="card prod" data-a="prod" data-id="${p.id}">${photoHtml(p)}<b>${esc(p.name)}</b><span>${R(p.price)}${p.de>0&&p.dv>0?' <small class="mu">−'+R(p.dv)+' a cada '+p.de+'</small>':''}</span></button>`).join('')}</div>`:`<div class="card empty">Nenhum produto nesta categoria.<br><br><button class="btn" data-a="nav" data-id="cadastro">Ir para Cadastro</button></div>`}
+ </div><div class="card"><div class="tabs">${carts.map(k=>`<button class="tab ${k.id==cur?'on':''}" data-a="tab" data-id="${k.id}">${esc(k.name)} (${k.items.reduce((s,i)=>s+i.qty,0)})</button>`).join('')}<button class="tab" data-a="newcart">+ Novo cliente</button></div>
+ ${c?`<label>Nome / identificação do cliente</label><input data-n="${c.id}" value="${esc(c.name)}">
+ ${c.items.length?c.items.map((i,x)=>`<div class="it"><div class="n"><b>${esc(i.name)}</b><small>${R(i.price)} un.${i.dv>0&&i.de>0&&i.qty>=i.de?' · desc. −'+R(Math.floor(i.qty/i.de)*i.dv):''} · ${R(sub(i))}</small></div><div class="q"><button data-a="dec" data-id="${x}">−</button><b>${i.qty}</b><button data-a="inc" data-id="${x}">+</button></div><button class="btn sec sm" data-a="rm" data-id="${x}">✕</button></div>`).join(''):'<div class="empty">Carrinho vazio</div>'}
+ <div class="tot"><span>Total</span><span>${R(cartTotal(c))}</span></div>
+ <div class="row"><button class="btn ok" data-a="fin">Finalizar venda</button><button class="btn sec" data-a="cancel">Cancelar</button></div>`:'<div class="empty">Crie um carrinho para começar.</div>'}
+ </div></div>`}
+function producao(){
+ const k=fl.pcat||cats[0]?.id,P=prods.filter(p=>p.cat==k),p=prods.find(x=>x.id==fl.pprod&&x.cat==k);
+ const h=`<h2>Produção</h2><div class="chips">${cats.map(c=>`<button class="chip ${c.id==k?'on':''}" data-a="pcat" data-id="${c.id}">${esc(c.name)}</button>`).join('')}</div>`;
+ if(!p)return h+`<div class="grid">${P.map(x=>`<button class="card prod" data-a="pprod" data-id="${x.id}">${photoHtml(x)}<b>${esc(x.name)}</b><span>${models.filter(m=>m.pid==x.id).length} modelo(s)</span></button>`).join('')||'<div class="empty">Nenhum produto nesta categoria.</div>'}</div>`;
+ const M=models.filter(m=>m.pid==p.id&&(!fl.pf||m.prio==fl.pf)).sort((a,b)=>a.prio-b.prio||a.name.localeCompare(b.name));
+ return h+`<button class="btn sec sm" data-a="pback">← Voltar</button><h3>${esc(p.name)} · ${R(p.price)}</h3><div class="chips"><button class="chip ${!fl.pf?'on':''}" data-a="pfil" data-id="">Todas</button>${[1,2,3].map(n=>`<button class="chip ${fl.pf==n?'on':''}" data-a="pfil" data-id="${n}">Prioridade ${n}</button>`).join('')}</div><div class="grid">${M.map(m=>`<button class="card prod" data-a="pmodel" data-id="${m.id}">${photoHtml(m)}<b>${esc(m.name)}</b><span>${prioB(m.prio)}</span></button>`).join('')||'<div class="empty">Nenhum modelo. Cadastre em Cadastro → Modelos de produção.</div>'}</div>`}
+function modelosTab(){return `<button class="btn" data-a="emodel">+ Novo modelo</button><br><br><div class="card">${[...models].sort((a,b)=>a.prio-b.prio).map(m=>`<div class="it"><div class="n"><b>${esc(m.name)}</b><small>${esc((prods.find(p=>p.id==m.pid)||{}).name||'—')} · prioridade ${m.prio}</small></div><button class="btn sec sm" data-a="emodel" data-id="${m.id}">Editar</button><button class="btn sec sm" data-a="dmodel" data-id="${m.id}">Excluir</button></div>`).join('')||'<div class="empty">Nenhum modelo.</div>'}</div>`}
+function cadastro(){
+ const h=`<h2>Cadastro</h2><div class="tabs"><button class="tab ${cadTab=='p'?'on':''}" data-a="ctab" data-id="p">Produtos de venda</button><button class="tab ${cadTab=='m'?'on':''}" data-a="ctab" data-id="m">Modelos de produção</button><button class="tab ${cadTab=='c'?'on':''}" data-a="ctab" data-id="c">Categorias</button></div>`;
+ if(cadTab=='m')return h+modelosTab();
+ if(cadTab=='c')return h+`<button class="btn" data-a="ecat">+ Nova categoria</button><br><br><div class="card">${cats.map(k=>`<div class="it"><div class="n"><b>${esc(k.name)}</b><small>${k.mode=='direct'?'Adição direta (qtd '+k.defQty+')':'Pergunta a quantidade'}</small></div><button class="btn sec sm" data-a="ecat" data-id="${k.id}">Editar</button><button class="btn sec sm" data-a="dcat" data-id="${k.id}">Excluir</button></div>`).join('')}</div>`;
+ return h+`<div class="row"><button class="btn" data-a="eprod">+ Novo produto de venda</button></div><br><div class="card">${prods.map(p=>`<div class="it"><div class="n"><b>${esc(p.name)}</b><small>${esc((cats.find(c=>c.id==p.cat)||{}).name||'—')} · ${R(p.price)}${p.de>0&&p.dv>0?' · −'+R(p.dv)+' a cada '+p.de:''} · ${models.filter(m=>m.pid==p.id).length} modelo(s)</small></div><button class="btn sec sm" data-a="eprod" data-id="${p.id}">Editar</button><button class="btn sec sm" data-a="dprod" data-id="${p.id}">Excluir</button></div>`).join('')||'<div class="empty">Nenhum produto.</div>'}</div>`}
+async function historico(){
+ let s=(await all('sales')).sort((a,b)=>b.id-a.id);if(fl.hday)s=s.filter(x=>x.day==fl.hday);
+ const it=await all('saleItems');
+ return `<h2>Histórico de vendas</h2><div class="card"><div class="row"><div><label>Data</label><input type="date" id="hday" value="${fl.hday}"></div><button class="btn sec" data-a="hall" style="flex:none;align-self:end">Ver todas</button></div>
+ <div class="kp"><div class="card">Vendas<b>${s.length}</b></div><div class="card">Total<b>${R(s.reduce((a,x)=>a+x.total,0))}</b></div></div>
+ ${s.map(x=>`<details><summary><span>#${x.id} · ${new Date(x.date).toLocaleString('pt-BR')} · ${esc(x.cartName||'')}${x.pagamento=='dinheiro'?' · 💵 dinheiro':''}${x.desconto?' · desc. −'+R(x.desconto):''}</span><span>${R(x.total)}</span></summary><table><tr><th>Produto</th><th>Qtd</th><th>Unit.</th><th>Desc.</th><th>Subtotal</th></tr>${it.filter(i=>i.saleId==x.id).map(i=>`<tr><td>${esc(i.name)}</td><td>${i.qty}</td><td>${R(i.price)}</td><td>${i.desconto?'−'+R(i.desconto):'—'}</td><td>${R(i.subtotal)}</td></tr>`).join('')}</table></details>`).join('')||'<div class="empty">Nenhuma venda.</div>'}</div>`}
+const bars=(rows,f)=>{const m=Math.max(...rows.map(r=>r[1]),1);return rows.map(r=>`<div class="bar"><span>${esc(r[0])}</span><i style="width:${r[1]/m*55}%"></i><span>${f(r[1])}</span></div>`).join('')||'<div class="mu">Sem dados</div>'};
+async function relatorios(){
+ const s=(await all('sales')).filter(x=>x.day>=fl.from&&x.day<=fl.to),ids=new Set(s.map(x=>x.id)),it=(await all('saleItems')).filter(i=>ids.has(i.saleId));
+ const g=(k,v)=>{const m={};it.forEach(i=>m[i[k]]=(m[i[k]]||0)+v(i));return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+ const days={};s.forEach(x=>days[x.day]=(days[x.day]||0)+x.total);
+ const today=(await all('sales')).filter(x=>x.day==dayKey()).reduce((a,x)=>a+x.total,0),tot=s.reduce((a,x)=>a+x.total,0);
+ return `<h2>Relatórios</h2><div class="card"><div class="row"><div><label>De</label><input type="date" id="rf" value="${fl.from}"></div><div><label>Até</label><input type="date" id="rt" value="${fl.to}"></div></div>
+ <div class="kp"><div class="card">Vendido hoje<b>${R(today)}</b></div><div class="card">Total no período<b>${R(tot)}</b></div><div class="card">Vendas<b>${s.length}</b></div><div class="card">Produtos vendidos<b>${it.reduce((a,i)=>a+i.qty,0)}</b></div><div class="card">Em dinheiro<b>${R(s.filter(x=>x.pagamento=='dinheiro').reduce((a,x)=>a+x.total,0))}</b></div><div class="card">Descontos dados<b>${R(s.reduce((a,x)=>a+(x.desconto||0),0))}</b></div></div>
+ <h3>Vendas por dia</h3>${bars(Object.entries(days).sort(),R)}
+ <h3>Vendas por categoria</h3>${bars(g('cat',i=>i.subtotal),R)}
+ <h3>Produtos mais vendidos</h3><table><tr><th>Produto</th><th>Qtd</th><th>Valor</th></tr>${g('name',i=>i.qty).slice(0,10).map(([n,q])=>`<tr><td>${esc(n)}</td><td>${q}</td><td>${R(it.filter(i=>i.name==n).reduce((a,i)=>a+i.subtotal,0))}</td></tr>`).join('')}</table>${bars(g('name',i=>i.qty).slice(0,10),v=>v+' un.')}</div>`}
+async function render(){nav();const m=$('#main');const v={vender,producao,cadastro,historico,relatorios}[view];m.innerHTML=await v()}
+const modal=h=>{$('#dlg').innerHTML=h;if(!$('#dlg').open)$('#dlg').showModal()};
+const close=()=>$('#dlg').close();
+
+async function saveCart(c){await put('carts',c)}
+async function newCart(){const id=await put('carts',{name:'Cliente',items:[]});const c={id,name:'Cliente '+id,items:[]};await put('carts',c);carts.push(c);cur=id;return c}
+async function add(p,q){let c=carts.find(x=>x.id==cur)||await newCart();const i=c.items.find(x=>x.pid==p.id);if(i){i.qty+=q;snap(i,p)}else{const n={pid:p.id,name:p.name,cat:(cats.find(k=>k.id==p.cat)||{}).name||'',qty:q};snap(n,p);c.items.push(n)};await saveCart(c);toast(`+${q} ${p.name}`);render()}
+function askConfirm(msg,cb){confirmCb=cb;modal(`<p><b>${esc(msg)}</b></p><div class="row"><button class="btn" data-a="yes">Confirmar</button><button class="btn sec" data-a="close">Voltar</button></div>`)}
+const finModal=c=>{const t=cartTotal(c),d=Math.min(Math.max(+c.disc||0,0),t);modal(`<h3>Finalizar venda</h3><p class="mu">${esc(c.name)}</p><div style="display:flex;justify-content:space-between"><span>Subtotal</span><b>${R(t)}</b></div>${d?`<div style="display:flex;justify-content:space-between"><span>Desconto</span><b>−${R(d)}</b></div>`:''}<div class="tot"><span>Total</span><span>${R(Math.round((t-d)*100)/100)}</span></div><div class="row"><button class="btn ok" data-a="fgo" data-p="outro">Confirmar</button><button class="btn ok" data-a="fgo" data-p="dinheiro">💵 Em dinheiro</button></div><br><div class="row"><button class="btn sec" data-a="fdisc">Desconto</button><button class="btn sec" data-a="close">Voltar</button></div>`)};
+async function finish(c,pay){
+ const items=c.items.map(i=>{const p=prods.find(x=>x.id==i.pid),r=p?{price:+p.price,de:+p.de||0,dv:+p.dv||0}:i,price=r.price;return{name:i.name,cat:i.cat,price,qty:i.qty,desconto:Math.round((price*i.qty-lineTot(price,i.qty,r.de,r.dv))*100)/100,subtotal:lineTot(price,i.qty,r.de,r.dv)}});
+ await new Promise((ok,er)=>{const sb=items.reduce((a,i)=>a+i.subtotal,0),ds=Math.min(Math.max(+c.disc||0,0),sb),t=db.transaction(['sales','saleItems','carts'],'readwrite'),r=t.objectStore('sales').add({date:new Date().toISOString(),day:dayKey(),total:Math.round((sb-ds)*100)/100,desconto:ds,pagamento:pay||'outro',cartName:c.name});r.onsuccess=()=>{items.forEach(i=>t.objectStore('saleItems').add({...i,saleId:r.result}));t.objectStore('carts').delete(c.id)};t.oncomplete=ok;t.onerror=()=>er(t.error)});
+ await load();toast('Venda registrada!');render()}
+const resize=f=>new Promise(ok=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,500/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.8))};im.src=r.result};r.readAsDataURL(f)});
+const modeSel=(v,cat)=>`<select name="mode">${cat?'':'<option value="cat">Seguir a categoria</option>'}<option value="direct" ${v=='direct'?'selected':''}>Adicionar direto</option><option value="qty" ${v=='qty'?'selected':''}>Abrir janela de quantidade</option></select>`;
+
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id,c=carts.find(x=>x.id==cur);
+ if(a=='nav'){view=id;render()}
+ else if(a=='close')close();
+ else if(a=='yes'){close();const f=confirmCb;confirmCb=null;f&&f()}
+ else if(a=='cat'){selCat=+id;render()}
+ else if(a=='tab'){cur=+id;render()}
+ else if(a=='newcart'){await newCart();render()}
+ else if(a=='prod'){const p=prods.find(x=>x.id==id);if(mode(p)=='direct')add(p,defQ(p));else modal(`<h3>${esc(p.name)} · ${R(p.price)}</h3>${p.de>0&&p.dv>0?'<p class="mu">Desconto de '+R(p.dv)+' a cada '+p.de+' unidades</p>':''}<form data-f="qty" data-id="${p.id}"><label>Quantidade</label><div class="q"><button type="button" data-a="qm">−</button><input name="q" type="number" min="1" value="${defQ(p)}" style="text-align:center;font-size:24px"><button type="button" data-a="qp">+</button></div><br><div class="row"><button class="btn ok">Adicionar</button><button type="button" class="btn sec" data-a="close">Cancelar</button></div></form>`)}
+ else if(a=='qm'||a=='qp'){const i=b.parentNode.querySelector('input');i.value=Math.max(1,+i.value+(a=='qp'?1:-1))}
+ else if(a=='inc'||a=='dec'){const it=c.items[id],pp=prods.find(x=>x.id==it.pid);it.qty+=a=='inc'?1:-1;if(it.qty<1)c.items.splice(id,1);else if(pp)snap(it,pp);await saveCart(c);render()}
+ else if(a=='rm'){c.items.splice(id,1);await saveCart(c);render()}
+ else if(a=='fin'){if(!c.items.length)return toast('Carrinho vazio');finModal(c)}
+ else if(a=='cancel'){askConfirm('Cancelar este carrinho? Os itens serão descartados.',async()=>{await del('carts',c.id);await load();render()})}
+ else if(a=='pcat'){fl.pcat=+id;fl.pprod=null;render()}
+ else if(a=='pprod'){fl.pprod=+id;render()}
+ else if(a=='pback'){fl.pprod=null;render()}
+ else if(a=='pfil'){fl.pf=id?+id:null;render()}
+ else if(a=='prio'){const m=models.find(x=>x.id==b.dataset.m);m.prio=+id;await put('models',m);close();toast('Prioridade '+id);render()}
+ else if(a=='dmodel'){askConfirm('Excluir modelo?',async()=>{await del('models',+id);await load();render()})}
+ else if(a=='emodel'){if(!prods.length)return toast('Cadastre um produto de venda primeiro');const m=models.find(x=>x.id==id)||{prio:2};photo=m.photo||null;modal(`<h3>${id?'Editar':'Novo'} modelo</h3><form data-f="model" data-id="${id||''}"><label>Produto de venda</label><select name="pid" required>${prods.map(p=>`<option value="${p.id}" ${p.id==(m.pid||fl.pprod)?'selected':''}>${esc((cats.find(k=>k.id==p.cat)||{}).name||'')} – ${esc(p.name)}</option>`).join('')}</select><label>Nome do modelo</label><input name="name" required value="${esc(m.name)}"><label>Prioridade</label><select name="prio">${[1,2,3].map(n=>`<option value="${n}" ${m.prio==n?'selected':''}>${n} – ${PR[n]}</option>`).join('')}</select><label>Fotografia</label><input type="file" accept="image/*" id="pf"><div id="pv">${photo?`<img src="${photo}" style="height:80px;margin-top:6px;border-radius:8px">`:''}</div><label>Descrição</label><textarea name="desc" rows="2">${esc(m.desc)}</textarea><label>Passo a passo (um passo por linha)</label><textarea name="steps" rows="5">${esc(m.steps)}</textarea><label>Observações</label><textarea name="obs" rows="2">${esc(m.obs)}</textarea><br><div class="row"><button class="btn ok">Salvar</button><button type="button" class="btn sec" data-a="close">Cancelar</button></div></form>`)}
+ else if(a=='pmodel'){const m=models.find(x=>x.id==id);modal(`${photoHtml(m)}<h3>${esc(m.name)}</h3><p class="mu">${esc((prods.find(x=>x.id==m.pid)||{}).name||'')}</p><div class="tabs">${[1,2,3].map(n=>`<button class="tab ${m.prio==n?'on':''}" data-a="prio" data-id="${n}" data-m="${m.id}">Prioridade ${n}</button>`).join('')}</div><b>Descrição</b><p>${esc(m.desc)||'—'}</p><b>Passo a passo</b><div>${(m.steps||'').split('\n').filter(s=>s.trim()).map(s=>`<label class="ck"><input type="checkbox"><span>${esc(s)}</span></label>`).join('')||'<p class="mu">—</p>'}</div><b>Observações</b><p style="white-space:pre-wrap">${esc(m.obs)||'—'}</p><div class="row"><button class="btn sec" data-a="emodel" data-id="${m.id}">Editar</button><button class="btn" data-a="close">Fechar</button></div>`)}
+ else if(a=='ctab'){cadTab=id;render()}
+ else if(a=='ecat'){const k=cats.find(x=>x.id==id)||{mode:'qty',defQty:1};modal(`<h3>${id?'Editar':'Nova'} categoria</h3><form data-f="cat" data-id="${id||''}"><label>Nome</label><input name="name" required value="${esc(k.name)}"><label>Comportamento ao clicar</label>${modeSel(k.mode,1)}<label>Quantidade padrão</label><input name="defQty" type="number" min="1" value="${k.defQty}"><br><br><div class="row"><button class="btn ok">Salvar</button><button type="button" class="btn sec" data-a="close">Cancelar</button></div></form>`)}
+ else if(a=='dcat'){if(prods.some(p=>p.cat==id))return toast('Há produtos nesta categoria');askConfirm('Excluir categoria?',async()=>{await del('categories',+id);await load();render()})}
+ else if(a=='eprod'){photo=null;const p=prods.find(x=>x.id==id)||{mode:'cat'};photo=p.photo||null;modal(`<h3>${id?'Editar':'Novo'} produto</h3><form data-f="prod" data-id="${id||''}"><label>Nome</label><input name="name" required value="${esc(p.name)}"><div class="row"><div><label>Categoria</label><select name="cat" required>${cats.map(k=>`<option value="${k.id}" ${k.id==p.cat?'selected':''}>${esc(k.name)}</option>`).join('')}</select></div><div><label>Preço (R$)</label><input name="price" type="number" step="0.01" min="0" required value="${p.price??''}"></div></div><label>Fotografia</label><input type="file" accept="image/*" id="pf"><div id="pv">${photo?`<img src="${photo}" style="height:80px;margin-top:6px;border-radius:8px">`:''}</div><div class="row"><div><label>Desconto a cada (qtd)</label><input name="de" type="number" min="2" value="${p.de||''}" placeholder="ex.: 3"></div><div><label>Valor do desconto (R$)</label><input name="dv" type="number" step="0.01" min="0" value="${p.dv||''}" placeholder="ex.: 5"></div></div><div class="row"><div><label>Comportamento na venda</label>${modeSel(p.mode||'cat')}</div><div><label>Qtd padrão (opcional)</label><input name="defQty" type="number" min="1" value="${p.defQty||''}"></div></div><br><div class="row"><button class="btn ok">Salvar</button><button type="button" class="btn sec" data-a="close">Cancelar</button></div></form>`)}
+ else if(a=='dprod'){askConfirm('Excluir produto? O histórico de vendas é mantido.',async()=>{for(const m of models.filter(m=>m.pid==id))await del('models',m.id);await del('products',+id);await load();render()})}
+ else if(a=='fdisc'){modal(`<h3>Desconto</h3><form data-f="disc"><label>Valor do desconto (R$)</label><input name="v" type="number" step="0.01" min="0" value="${c.disc||''}" style="font-size:24px"><br><br><div class="row"><button class="btn ok">Aplicar</button><button type="button" class="btn sec" data-a="fback">Voltar</button></div></form>`)}
+ else if(a=='fback'){finModal(c)}
+ else if(a=='fgo'){close();finish(c,b.dataset.p)}
+ else if(a=='hall'){fl.hday='';render()}
+});
+document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.f,d=Object.fromEntries(new FormData(f)),id=f.dataset.id;
+ if(k=='qty'){close();add(prods.find(p=>p.id==id),Math.max(1,parseInt(d.q)||1))}
+ if(k=='disc'){const c=carts.find(x=>x.id==cur);c.disc=Math.min(Math.max(parseFloat(d.v)||0,0),cartTotal(c));await saveCart(c);finModal(c);return}
+ if(k=='model'){const o={pid:+d.pid,name:d.name.trim(),prio:+d.prio,desc:d.desc,steps:d.steps,obs:d.obs,photo};if(id)o.id=+id;await put('models',o);close();await load();render()}
+ if(k=='cat'){const o={name:d.name.trim(),mode:d.mode,defQty:+d.defQty||1};if(id)o.id=+id;await put('categories',o);close();await load();render()}
+ if(k=='prod'){const o={name:d.name.trim(),cat:+d.cat,price:+d.price,de:parseInt(d.de)||0,dv:parseFloat(d.dv)||0,mode:d.mode,defQty:d.defQty?+d.defQty:'',photo};if(id)o.id=+id;await put('products',o);close();await load();render()}
+});
+document.addEventListener('change',async e=>{const t=e.target;
+ if(t.dataset.n){const c=carts.find(x=>x.id==t.dataset.n);c.name=t.value.trim()||'Cliente '+c.id;await saveCart(c);render()}
+ else if(t.id=='pf'&&t.files[0]){photo=await resize(t.files[0]);$('#pv').innerHTML=`<img src="${photo}" style="height:80px;margin-top:6px;border-radius:8px">`}
+ else if(t.id=='hday'){fl.hday=t.value;render()}
+ else if(t.id=='rf'||t.id=='rt'){fl[t.id=='rf'?'from':'to']=t.value;render()}
+});
+const ORD=['vender','producao','cadastro','historico','relatorios'];let sx=null,sy=0,sk=false;
+document.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY;sk=!!e.target.closest('input,textarea,select,dialog')||$('#dlg').open},{passive:true});
+document.addEventListener('touchend',e=>{if(sk||sx==null)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;sx=null;if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.5)return;const i=ORD.indexOf(view)+(dx<0?1:-1);if(i<0||i>=ORD.length)return;view=ORD[i];scrollTo(0,0);render()},{passive:true});
+(async()=>{await open();await seed();await load();render()})();
+</script></body></html>
