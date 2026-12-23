@@ -55,12 +55,12 @@ const $=s=>document.querySelector(s),R=v=>(+v||0).toLocaleString('pt-BR',{style:
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const dayKey=(d=new Date())=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 let db;
-const open=()=>new Promise((ok,er)=>{const r=indexedDB.open('feira',3);r.onupgradeneeded=()=>{const d=r.result;['categories','products','carts','sales','models','todo'].forEach(n=>{if(!d.objectStoreNames.contains(n))d.createObjectStore(n,{keyPath:'id',autoIncrement:true})});if(!d.objectStoreNames.contains('saleItems'))d.createObjectStore('saleItems',{keyPath:'id',autoIncrement:true}).createIndex('saleId','saleId')};r.onsuccess=()=>{db=r.result;ok()};r.onerror=()=>er(r.error)});
+const open=()=>new Promise((ok,er)=>{const r=indexedDB.open('feira',4);r.onupgradeneeded=()=>{const d=r.result;['categories','products','carts','sales','models','todo','pregos'].forEach(n=>{if(!d.objectStoreNames.contains(n))d.createObjectStore(n,{keyPath:'id',autoIncrement:true})});if(!d.objectStoreNames.contains('saleItems'))d.createObjectStore('saleItems',{keyPath:'id',autoIncrement:true}).createIndex('saleId','saleId')};r.onsuccess=()=>{db=r.result;ok()};r.onerror=()=>er(r.error)});
 const tx=(s,m,f)=>new Promise((ok,er)=>{const t=db.transaction(s,m),q=f(t);t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>er(t.error)});
 const all=s=>tx(s,'readonly',t=>t.objectStore(s).getAll());
 const put=(s,o)=>tx(s,'readwrite',t=>t.objectStore(s).put(o));
 const del=(s,id)=>tx(s,'readwrite',t=>t.objectStore(s).delete(id));
-let cats=[],prods=[],models=[],todo=[],carts=[],cur=null,selCat=null,view='vender',cadTab='p',photo=null,confirmCb=null,fl={from:dayKey(new Date(Date.now()-6*864e5)),to:dayKey(),hday:dayKey()};
+let cats=[],prods=[],models=[],todo=[],pregos=[],impData=null,carts=[],cur=null,selCat=null,view='vender',cadTab='p',photo=null,confirmCb=null,fl={from:dayKey(new Date(Date.now()-6*864e5)),to:dayKey(),hday:dayKey()};
 const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',2200)};
 const mode=p=>p.mode&&p.mode!=='cat'?p.mode:(cats.find(c=>c.id==p.cat)||{}).mode||'qty';
 const defQ=p=>+(p.defQty||(cats.find(c=>c.id==p.cat)||{}).defQty||1);
@@ -68,9 +68,9 @@ const lineTot=(price,q,de,dv)=>Math.round((price*q-(de>0?Math.floor(q/de)*dv:0))
 const sub=i=>lineTot(i.price,i.qty,i.de,i.dv),snap=(i,p)=>{i.price=+p.price;i.de=+p.de||0;i.dv=+p.dv||0};
 
 
-async function load(){[cats,prods,models,todo,carts]=await Promise.all([all('categories'),all('products'),all('models'),all('todo'),all('carts')]);const sc=cats.filter(c=>!c.soProd);if(!sc.find(c=>c.id==selCat))selCat=sc[0]?.id;if(!carts.find(c=>c.id==cur))cur=carts[0]?.id}
+async function load(){[cats,prods,models,todo,pregos,carts]=await Promise.all([all('categories'),all('products'),all('models'),all('todo'),all('pregos'),all('carts')]);const sc=cats.filter(c=>!c.soProd);if(!sc.find(c=>c.id==selCat))selCat=sc[0]?.id;if(!carts.find(c=>c.id==cur))cur=carts[0]?.id}
 async function seed(){if((await all('categories')).length)return;for(const [n,m] of [['Ímãs','qty'],['Chaveiros','qty'],['Pranchas','qty'],['Pendurados','qty'],['Torres','direct'],['Diversos','qty']])await put('categories',{name:n,mode:m,defQty:1})}
-const nav=()=>{$('#nav').innerHTML='<h1>🎨 Feira Artesã</h1>'+[['vender','🛒 Vender'],['producao','🧵 Produção'],['cadastro','📝 Cadastro'],['historico','🧾 Histórico'],['relatorios','📊 Relatórios']].map(([k,l])=>`<button class="${view==k?'on':''}" data-a="nav" data-id="${k}">${l}</button>`).join('')};
+const nav=()=>{$('#nav').innerHTML='<h1>🎨 Feira Artesã</h1>'+[['vender','🛒 Vender'],['producao','🧵 Produção'],['cadastro','📝 Cadastro'],['historico','🧾 Histórico'],['relatorios','📊 Relatórios'],['perfil','👤 Perfil']].map(([k,l])=>`<button class="${view==k?'on':''}" data-a="nav" data-id="${k}">${l}</button>`).join('')};
 const photoHtml=p=>`<div class="ph">${p.photo?`<img src="${p.photo}" alt="">`:'🎁'}</div>`;
 const cartTotal=c=>c.items.reduce((s,i)=>s+sub(i),0);
 
@@ -97,6 +97,13 @@ function cadastro(){
  if(cadTab=='m')return h+modelosTab();
  if(cadTab=='c')return h+`<button class="btn" data-a="ecat">+ Nova categoria</button><br><br><div class="card">${cats.map(k=>`<div class="it"><div class="n"><b>${esc(k.name)}</b><small>${k.soProd?'🛠 Só produção (não aparece em Vender)':(k.mode=='direct'?'Adição direta (qtd '+k.defQty+')':'Pergunta a quantidade')}</small></div><button class="btn sec sm" data-a="ecat" data-id="${k.id}">Editar</button><button class="btn sec sm" data-a="dcat" data-id="${k.id}">Excluir</button></div>`).join('')}</div>`;
  return h+`<div class="row"><button class="btn" data-a="eprod">+ Novo produto de venda</button></div><br><div class="card">${prods.map(p=>`<div class="it"><div class="n"><b>${esc(p.name)}</b><small>${esc((cats.find(c=>c.id==p.cat)||{}).name||'—')} · ${R(p.price)}${p.de>0&&p.dv>0?' · −'+R(p.dv)+' a cada '+p.de:''} · ${models.filter(m=>m.pid==p.id).length} modelo(s)</small></div><button class="btn sec sm" data-a="eprod" data-id="${p.id}">Editar</button><button class="btn sec sm" data-a="dprod" data-id="${p.id}">Excluir</button></div>`).join('')||'<div class="empty">Nenhum produto.</div>'}</div>`}
+const PGS=['categories','products','models','todo','carts','sales','saleItems','pregos'];
+async function exportar(){const dados={};for(const s of PGS)dados[s]=await all(s);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'feira',versao:1,data:new Date().toISOString(),dados})],{type:'application/json'}));a.download='feira-dados-'+dayKey()+'.json';document.body.appendChild(a);a.click();a.remove();toast('Arquivo gerado')}
+async function importar(dados){await new Promise((ok,er)=>{const t=db.transaction(PGS,'readwrite');PGS.forEach(s=>{const os=t.objectStore(s);os.clear();(dados[s]||[]).forEach(o=>os.put(o))});t.oncomplete=ok;t.onerror=()=>er(t.error)});await load();toast('Dados importados');render()}
+function perfil(){
+ if(fl.pg2=='prego'){const P=[...pregos].sort((a,b)=>a.paid-b.paid||b.id-a.id),sm=d=>pregos.filter(x=>!x.paid&&x.dir==d).reduce((a,x)=>a+x.val,0);
+  return `<button class="btn sec sm" data-a="pgback">← Perfil</button><h2>🔨 Prego</h2><div class="kp"><div class="card">Me devem<b>${R(sm('me'))}</b></div><div class="card">Eu devo<b>${R(sm('eu'))}</b></div></div><button class="btn" data-a="epg">+ Novo registro</button><br><br><div class="card">${P.map(x=>`<div class="it" style="flex-wrap:wrap;${x.paid?'opacity:.55':''}"><div class="n"><b>${x.dir=='me'?esc(x.who)+' me deve':'Devo a '+esc(x.who)}</b> · ${R(x.val)}<small>${esc(x.note)} ${x.date||''}${x.paid?' · quitado':''}</small></div><button class="btn ok sm" data-a="pgpay" data-id="${x.id}">${x.paid?'Reabrir':'Quitar'}</button><button class="btn sec sm" data-a="epg" data-id="${x.id}">Editar</button><button class="btn sec sm" data-a="pgdel" data-id="${x.id}">Excluir</button></div>`).join('')||'<div class="empty">Nenhum registro.</div>'}</div>`}
+ return `<h2>Perfil</h2><div class="card"><button class="btn" data-a="pgopen" style="width:100%">🔨 Prego</button><h3>Dados</h3><p class="mu">Exporte tudo para um arquivo e importe em outro aparelho para ele já ter os mesmos dados.</p><div class="row"><button class="btn sec" data-a="exp">📤 Exportar dados</button><label class="btn sec" style="margin:0;font-size:16px;color:var(--tx);text-align:center;cursor:pointer">📥 Importar dados<input type="file" id="imp" accept=".json,application/json" hidden></label></div><p class="mu">Em breve: conta e uso em vários aparelhos.</p></div>`}
 async function historico(){
  let s=(await all('sales')).sort((a,b)=>b.id-a.id);if(fl.hday)s=s.filter(x=>x.day==fl.hday);
  const it=await all('saleItems');
@@ -114,13 +121,15 @@ async function relatorios(){
  <h3>Vendas por dia</h3>${bars(Object.entries(days).sort(),R)}
  <h3>Vendas por categoria</h3>${bars(g('cat',i=>i.subtotal),R)}
  <h3>Produtos mais vendidos</h3><table><tr><th>Produto</th><th>Qtd</th><th>Valor</th></tr>${g('name',i=>i.qty).slice(0,10).map(([n,q])=>`<tr><td>${esc(n)}</td><td>${q}</td><td>${R(it.filter(i=>i.name==n).reduce((a,i)=>a+i.subtotal,0))}</td></tr>`).join('')}</table>${bars(g('name',i=>i.qty).slice(0,10),v=>v+' un.')}</div>`}
-async function render(){nav();bell();const m=$('#main');const v={vender,producao,cadastro,historico,relatorios}[view];m.innerHTML=await v()}
+async function render(){nav();bell();const m=$('#main');const v={vender,producao,cadastro,historico,relatorios,perfil}[view];m.innerHTML=await v()}
 const modal=h=>{$('#dlg').innerHTML=h;if(!$('#dlg').open)$('#dlg').showModal()};
 const close=()=>$('#dlg').close();
 
 async function saveCart(c){await put('carts',c)}
 async function newCart(){const id=await put('carts',{name:'Cliente',items:[]});const c={id,name:'Cliente '+id,items:[]};await put('carts',c);carts.push(c);cur=id;return c}
 async function add(p,q){let c=carts.find(x=>x.id==cur)||await newCart();const i=c.items.find(x=>x.pid==p.id);if(i){i.qty+=q;snap(i,p)}else{const n={pid:p.id,name:p.name,cat:(cats.find(k=>k.id==p.cat)||{}).name||'',qty:q};snap(n,p);c.items.push(n)};await saveCart(c);toast(`+${q} ${p.name}`);render()}
+const mOpts=(cat,pid,par,self)=>({p:prods.filter(x=>x.cat==cat).map(x=>`<option value="${x.id}" ${x.id==pid?'selected':''}>${esc(x.name)}</option>`).join(''),r:'<option value="">Nenhum (modelo principal)</option>'+models.filter(x=>!x.parent&&x.id!=self&&(prods.find(y=>y.id==x.pid)||{}).cat==cat).map(x=>`<option value="${x.id}" ${x.id==par?'selected':''}>${esc((prods.find(y=>y.id==x.pid)||{}).name||'')} – ${esc(x.name)}</option>`).join('')});
+const mForm=(pid,par,self)=>{const pp=prods.find(x=>x.id==pid),cat=pp?pp.cat:(fl.pcat||cats[0]?.id);return{cat,...mOpts(cat,pid,par,self)}};
 const modLabel=m=>{const mp=m.parent&&models.find(x=>x.id==m.parent);return [(prods.find(x=>x.id==m.pid)||{}).name,mp&&mp.name,m.name].filter(Boolean).join(' – ')};
 const bell=()=>{const n=todo.filter(t=>!t.done).length;$('#bell').innerHTML='🔔'+(n?'<i>'+n+'</i>':'')};
 async function addTodo(key,label){let t=todo.find(x=>x.key==key&&!x.done);if(t)t.qty++;else{t={id:Date.now()*10+Math.floor(Math.random()*10),key,label,qty:1,done:false};todo.push(t)}bell();toast('Anotado: '+label+' ×'+t.qty);await put('todo',t)}
@@ -153,11 +162,17 @@ document.addEventListener('click',async e=>{
  else if(a=='pback'){if(fl.pmodel)fl.pmodel=null;else fl.pprod=null;render()}
  
  else if(a=='pmod'){const m=models.find(x=>x.id==id);if(models.some(x=>x.parent==m.id)){fl.pmodel=m.id;render()}else addTodo('m'+m.id,modLabel(m))}
+ else if(a=='pgopen'){fl.pg2='prego';render()}
+ else if(a=='pgback'){fl.pg2=null;render()}
+ else if(a=='exp'){exportar()}
+ else if(a=='epg'){const x=pregos.find(p=>p.id==id)||{dir:'me'};modal(`<h3>${id?'Editar':'Novo'} registro</h3><form data-f="prego" data-id="${id||''}"><label>Nome da pessoa</label><input name="who" required value="${esc(x.who)}"><label>Situação</label><select name="dir"><option value="me" ${x.dir=='me'?'selected':''}>Essa pessoa me deve</option><option value="eu" ${x.dir=='eu'?'selected':''}>Eu devo a essa pessoa</option></select><label>Valor (R$)</label><input name="val" type="number" step="0.01" min="0" required value="${x.val??''}"><label>Observação</label><input name="note" value="${esc(x.note)}"><br><br><div class="row"><button class="btn ok">Salvar</button><button type="button" class="btn sec" data-a="close">Cancelar</button></div></form>`)}
+ else if(a=='pgpay'){const x=pregos.find(p=>p.id==id);x.paid=!x.paid;await put('pregos',x);render()}
+ else if(a=='pgdel'){askConfirm('Excluir este registro?',async()=>{await del('pregos',+id);await load();render()})}
  else if(a=='tlist'){showTodo()}
  else if(a=='trm'){todo=todo.filter(t=>t.id!=id);await del('todo',+id);bell();showTodo()}
  else if(a=='tclear'){for(const t of todo.filter(x=>x.done))await del('todo',t.id);todo=todo.filter(x=>!x.done);bell();showTodo()}
  else if(a=='dmodel'){askConfirm('Excluir modelo (e seus sub-modelos)?',async()=>{for(const x of models.filter(x=>x.parent==id))await del('models',x.id);await del('models',+id);await load();render()})}
- else if(a=='emodel'){if(!prods.length)return toast('Cadastre um produto de venda primeiro');const m=models.find(x=>x.id==id)||{};photo=m.photo||null;modal(`<h3>${id?'Editar':'Novo'} modelo</h3><form data-f="model" data-id="${id||''}"><label>Produto de venda</label><select name="pid" required>${prods.map(p=>`<option value="${p.id}" ${p.id==(m.pid||fl.pprod)?'selected':''}>${esc((cats.find(k=>k.id==p.cat)||{}).name||'')} – ${esc(p.name)}</option>`).join('')}</select><label>É sub-modelo de (opcional)</label><select name="parent"><option value="">Nenhum (modelo principal)</option>${models.filter(x=>!x.parent&&x.id!=id).map(x=>`<option value="${x.id}" ${x.id==m.parent?'selected':''}>${esc((prods.find(q=>q.id==x.pid)||{}).name||'')} – ${esc(x.name)}</option>`).join('')}</select><label>Nome do modelo</label><input name="name" required value="${esc(m.name)}"><label>Fotografia</label><input type="file" accept="image/*" id="pf"><div id="pv">${photo?`<img src="${photo}" style="height:80px;margin-top:6px;border-radius:8px">`:''}</div><label>Descrição</label><textarea name="desc" rows="2">${esc(m.desc)}</textarea><label>Passo a passo (um passo por linha)</label><textarea name="steps" rows="5">${esc(m.steps)}</textarea><label>Observações</label><textarea name="obs" rows="2">${esc(m.obs)}</textarea><br><div class="row"><button class="btn ok">Salvar</button><button type="button" class="btn sec" data-a="close">Cancelar</button></div></form>`)}
+ else if(a=='emodel'){if(!prods.length)return toast('Cadastre um produto de venda primeiro');const m=models.find(x=>x.id==id)||{};photo=m.photo||null;const o=mForm(m.pid||fl.pprod,m.parent,id);modal(`<h3>${id?'Editar':'Novo'} modelo</h3><form data-f="model" data-id="${id||''}"><label>Categoria (filtro)</label><select id="mcat">${cats.map(k=>`<option value="${k.id}" ${k.id==o.cat?'selected':''}>${esc(k.name)}</option>`).join('')}</select><label>Produto de venda</label><select name="pid" id="mprod" required>${o.p}</select><label>É sub-modelo de (opcional)</label><select name="parent" id="mpar">${o.r}</select><label>Nome do modelo</label><input name="name" required value="${esc(m.name)}"><label>Fotografia</label><input type="file" accept="image/*" id="pf"><div id="pv">${photo?`<img src="${photo}" style="height:80px;margin-top:6px;border-radius:8px">`:''}</div><label>Descrição</label><textarea name="desc" rows="2">${esc(m.desc)}</textarea><label>Passo a passo (um passo por linha)</label><textarea name="steps" rows="5">${esc(m.steps)}</textarea><label>Observações</label><textarea name="obs" rows="2">${esc(m.obs)}</textarea><br><div class="row"><button class="btn ok">Salvar</button><button type="button" class="btn sec" data-a="close">Cancelar</button></div></form>`)}
  else if(a=='pmodel'){const m=models.find(x=>x.id==id);modal(`${photoHtml(m)}<h3>${esc(m.name)}</h3><p class="mu">${esc((prods.find(x=>x.id==m.pid)||{}).name||'')}</p><b>Descrição</b><p>${esc(m.desc)||'—'}</p><b>Passo a passo</b><div>${(m.steps||'').split('\n').filter(s=>s.trim()).map(s=>`<label class="ck"><input type="checkbox"><span>${esc(s)}</span></label>`).join('')||'<p class="mu">—</p>'}</div><b>Observações</b><p style="white-space:pre-wrap">${esc(m.obs)||'—'}</p><div class="row"><button class="btn sec" data-a="emodel" data-id="${m.id}">Editar</button><button class="btn" data-a="close">Fechar</button></div>`)}
  else if(a=='ctab'){cadTab=id;render()}
  else if(a=='ecat'){const k=cats.find(x=>x.id==id)||{mode:'qty',defQty:1};modal(`<h3>${id?'Editar':'Nova'} categoria</h3><form data-f="cat" data-id="${id||''}"><label>Nome</label><input name="name" required value="${esc(k.name)}"><label style="display:flex;gap:10px;align-items:center;font-size:16px;color:var(--tx);margin-top:14px"><input type="checkbox" name="sell" style="width:24px;height:24px" ${k.soProd?'':'checked'}>Usar também para vender (desmarque se for só produção)</label><label>Comportamento ao clicar</label>${modeSel(k.mode,1)}<label>Quantidade padrão</label><input name="defQty" type="number" min="1" value="${k.defQty}"><br><br><div class="row"><button class="btn ok">Salvar</button><button type="button" class="btn sec" data-a="close">Cancelar</button></div></form>`)}
@@ -173,6 +188,7 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.f,d=Object.fromEntries(new FormData(f)),id=f.dataset.id;
  if(k=='qty'){close();add(prods.find(p=>p.id==id),Math.max(1,parseInt(d.q)||1))}
+ if(k=='prego'){const old=pregos.find(p=>p.id==id)||{};const o={who:d.who.trim(),dir:d.dir,val:parseFloat(d.val)||0,note:d.note,date:old.date||dayKey(),paid:!!old.paid};if(id)o.id=+id;await put('pregos',o);close();await load();render();return}
  if(k=='sale'){const s=(await all('sales')).find(x=>x.id==id),its=(await all('saleItems')).filter(i=>i.saleId==s.id);
  await new Promise((ok,er)=>{const t=db.transaction(['sales','saleItems'],'readwrite'),si=t.objectStore('saleItems');let sb=0,n=0;
  its.forEach(i=>{const q=parseInt(d['q'+i.id])||0;if(q<1){si.delete(i.id);return}n++;const pr=parseFloat(d['p'+i.id])||0,dc=Math.max(parseFloat(d['d'+i.id])||0,0),st=Math.max(0,Math.round((pr*q-dc)*100)/100);sb+=st;si.put({...i,qty:q,price:pr,desconto:dc,subtotal:st})});
@@ -186,11 +202,13 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
 document.addEventListener('change',async e=>{const t=e.target;
  if(t.dataset.t){const x=todo.find(y=>y.id==t.dataset.t);x.done=t.checked;await put('todo',x);bell();showTodo()}
  else if(t.dataset.n){const c=carts.find(x=>x.id==t.dataset.n);c.name=t.value.trim()||'Cliente '+c.id;await saveCart(c);render()}
+ else if(t.id=='mcat'){const n=mOpts(t.value,null,null,$('#dlg form').dataset.id);$('#mprod').innerHTML=n.p;$('#mpar').innerHTML=n.r}
+ else if(t.id=='imp'&&t.files[0]){try{const j=JSON.parse(await t.files[0].text());if(j.app!='feira'||!j.dados)throw 0;impData=j.dados;askConfirm('Importar '+(j.dados.sales||[]).length+' venda(s) e '+(j.dados.products||[]).length+' produto(s)? Isso SUBSTITUI todos os dados deste aparelho.',()=>importar(impData))}catch(e){toast('Arquivo inválido')}t.value=''}
  else if(t.id=='pf'&&t.files[0]){photo=await resize(t.files[0]);$('#pv').innerHTML=`<img src="${photo}" style="height:80px;margin-top:6px;border-radius:8px">`}
  else if(t.id=='hday'){fl.hday=t.value;render()}
  else if(t.id=='rf'||t.id=='rt'){fl[t.id=='rf'?'from':'to']=t.value;render()}
 });
-const ORD=['vender','producao','cadastro','historico','relatorios'];let sx=null,sy=0,sk=false;
+const ORD=['vender','producao','cadastro','historico','relatorios','perfil'];let sx=null,sy=0,sk=false;
 document.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY;sk=!!e.target.closest('input,textarea,select,dialog')||$('#dlg').open},{passive:true});
 document.addEventListener('touchend',e=>{if(sk||sx==null)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;sx=null;if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.5)return;const i=ORD.indexOf(view)+(dx<0?1:-1);if(i<0||i>=ORD.length)return;view=ORD[i];scrollTo(0,0);render()},{passive:true});
 (async()=>{await open();await seed();await load();render()})();
